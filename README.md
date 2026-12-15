@@ -2,11 +2,15 @@
 
 Two free animated desktop widgets for macOS. Keep a rainforest by your inbox, watch a whale pass behind a reef, or let both worlds run side by side.
 
+**[Download the free Mac app](https://github.com/GarbisT/under-glass/releases/download/v0.8/Under-Glass-0.8-macOS.zip)** · [Video preview with sound](https://github.com/GarbisT/under-glass/releases/download/v0.8/Under-Glass-Preview.mp4) · [Release notes and checksum](https://github.com/GarbisT/under-glass/releases/tag/v0.8)
+
 ![Río Verde in a round glass terrarium and Sunlit Reef in a miniature aquarium](docs/preview.jpg)
 
 ## Get started
 
-Requires **macOS 14 or later**. The app uses transparent windows on your desktop and runs offline. It has no account requirement, subscription, or login item. Windows is currently unsupported.
+Requires **macOS 14 or later** on Apple silicon or Intel. The downloadable app is signed with Developer ID and notarized by Apple. The app uses transparent windows on your desktop and runs offline. It has no account requirement, subscription, or login item. Windows is currently unsupported.
+
+Unzip **Under-Glass-0.8-macOS.zip** and drag **Under Glass** into Applications.
 
 1. Open **Under Glass** and turn on either or both worlds.
 2. Select **Done**. Drag a world to move it. Right-click it to change its size, hide it, or open **Choose Widgets…**.
