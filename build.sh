@@ -13,6 +13,8 @@ fi
 clang++ "${arch_args[@]}" -O3 -ffast-math -std=c++17 -fobjc-arc -mmacosx-version-min=14.0 App.mm -framework AVFAudio -framework Cocoa -framework QuartzCore -framework ImageIO -framework CoreGraphics -o "$d/MacOS/UnderGlass"
 cp Info.plist "$d/"
 cp Sound/*.wav Art/*.png "$d/Resources/"
+cp -R Solar/Maps "$d/Resources/"
+cp Solar/Credits.txt "$d/Resources/SolarCredits.txt"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 icons="$tmp/UnderGlass.iconset"

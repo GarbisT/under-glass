@@ -1,0 +1,12 @@
+Under Glass · Solar System
+
+The globe uses enlarged planets, circular paths, compressed distances and accelerated time. It illustrates the Solar System and does not predict actual positions.
+
+Planet, Moon, Sun, star and ring maps by Solar System Scope
+https://www.solarsystemscope.com/textures/
+Attribution 4.0 International (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+The renderer resamples, projects, shades and adjusts the colors of the maps.
+
+Planetary reference data from NASA
+https://nssdc.gsfc.nasa.gov/planetary/factsheet/

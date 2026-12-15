@@ -1,22 +1,24 @@
 # Under Glass
 
-Two free animated desktop widgets for macOS. Keep a rainforest by your inbox, watch a whale pass behind a reef, or let both worlds run side by side.
+Three animated desktop widgets for macOS. Watch macaws land above a cascade, follow a humpback past a reef, or see eight planets orbit the Sun. Choose any combination for your desktop.
 
-**[Download the free Mac app](https://github.com/GarbisT/under-glass/releases/download/v0.10/Under-Glass-0.10-macOS.zip)** · [Video preview with sound](https://github.com/GarbisT/under-glass/releases/download/v0.10/Under-Glass-Preview.mp4) · [Release notes and checksum](https://github.com/GarbisT/under-glass/releases/tag/v0.10)
+New in 0.12, **Solar System** comes with an original score, *Far Side of Dawn*.
 
-![Río Verde in a round glass terrarium and Sunlit Reef in a miniature aquarium](docs/preview.jpg)
+**[Download 0.12 for Mac](https://github.com/GarbisT/under-glass/releases/download/v0.12/Under-Glass-0.12-macOS.zip)** · [Video preview with sound](https://github.com/GarbisT/under-glass/releases/download/v0.12/Under-Glass-Preview.mp4) · [Release notes and checksum](https://github.com/GarbisT/under-glass/releases/tag/v0.12)
+
+![Río Verde, Sunlit Reef and Solar System side by side](docs/worlds.jpg)
 
 ## Get started
 
 Requires **macOS 14 or later** on Apple silicon or Intel. The downloadable app is signed with Developer ID and notarized by Apple. The app uses transparent windows on your desktop and runs offline. It has no account requirement, subscription, or login item. Windows is currently unsupported.
 
-Unzip **Under-Glass-0.10-macOS.zip** and drag **Under Glass** into Applications.
+Quit any earlier version, unzip **Under-Glass-0.12-macOS.zip** and drag **Under Glass** into Applications.
 
-1. Open **Under Glass** and turn on either or both worlds.
+1. Open **Under Glass** and turn on the worlds you want.
 2. Select **Done**. Drag a world to move it. Right-click it to change its size, hide it, or open **Choose Widgets…**.
-3. Reopen the app to change your selection, even if both worlds are hidden. The app remembers your settings.
+3. Reopen the app to change your selection, even if all worlds are hidden. The app remembers your settings.
 
-Each world has its own sound switch and volume slider. Both start muted. Hiding a world pauses its sound. Covering it with another window lets you keep listening.
+Each widget has its own sound switch and volume slider. All three start muted. Hiding a world pauses its sound. Covering it with another window lets you keep listening.
 
 ## What to look for
 
@@ -24,15 +26,15 @@ Each world has its own sound switch and volume slider. Both start muted. Hiding 
 
 **Sunlit Reef** — Click the water to release bubbles. Turn on the speaker, then select **Replay**. A humpback appears about three seconds in. Enlarge the reef to see light moving across its mottled skin and the grooves beneath its chin. Around 19 seconds, listen for whistles as three dolphins arrive from the right. Adjust **Reef Current** to change the sway of the corals and anemone.
 
-Under **Options…**, choose **Pause Animation** for a quiet desktop, **Click Through** to reach icons underneath, or **Float Above Windows** to keep both worlds in view. **Quit Under Glass** stops the app. You can also use the circled leaf in the menu bar.
+**Solar System** — Click the speaker to hear *Far Side of Dawn*. Choose **Replay** to restart the music without resetting the planets. In the chooser, set **Speed** to change how quickly the whole system moves. **Spin** multiplies axial rotation without affecting orbits. Both range from 0.25× to 8×. The music keeps its own tempo. Right-click the globe to toggle orbit lines, choose a lower viewing angle or return to the opening view. The planets are enlarged, distances compressed and time accelerated for visibility.
+
+Under **Options…**, choose **Pause Animation** for a quiet desktop, **Click Through** to reach icons underneath, or **Float Above Windows** to keep the widgets in view. **Quit Under Glass** stops the app. You can also use the circled leaf in the menu bar.
 
 ## Build from source
 
-On a Mac with Xcode Command Line Tools installed, run the following in Terminal.
+On a Mac with Xcode Command Line Tools installed, run the following from the source directory in Terminal.
 
 ```sh
-git clone https://github.com/GarbisT/under-glass.git
-cd under-glass
 ./build.sh
 open "Under Glass.app"
 ```
@@ -44,3 +46,5 @@ The script compiles for the current Mac and signs the result locally. For a univ
 ## Free to use
 
 You can download, build, and run Under Glass for free.
+
+The [Solar System Scope maps](https://www.solarsystemscope.com/textures/) are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See [Solar System credits](Solar/Credits.txt) for adaptations and references.
