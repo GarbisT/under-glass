@@ -1,0 +1,12 @@
+.DS_Store
+*.app/
+*.dSYM/
+*.zip
+*.mp4
+*.f32
+__pycache__/
+/tools/*.wav
+/build/
+/preview
+/breeze
+/lagoon
