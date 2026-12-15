@@ -3,9 +3,11 @@
 #import <AVFAudio/AVFAudio.h>
 #include "Texture.hpp"
 #include "Solar/Scene.hpp"
+#include "Lodge.hpp"
+#import "LodgeAudio.h"
 #include <memory>
 
-typedef NS_ENUM(NSInteger, HabitatKind) { Jungle, Reef, SolarSystem, HabitatCount };
+typedef NS_ENUM(NSInteger, HabitatKind) { Jungle, Reef, SolarSystem, Snowfall, HabitatCount };
 static NSArray<NSNumber *> *rates(){return @[@25,@50,@100,@200,@400,@800];}
 static NSString *multiplier(NSInteger value){return [NSString stringWithFormat:@"%g×",value/100.];}
 static NSUserDefaults *settings;
@@ -41,6 +43,13 @@ static NSMenuItem *entry(NSMenu *menu, NSString *name, id target, SEL action) {
 @property(strong) NSArray<NSSlider *> *levels;
 @property(strong) NSButton *replay;
 @property(strong) NSButton *musicReplay;
+@property(strong) NSButton *mixerButton;
+@property(strong) NSPanel *mixer;
+@property(strong) NSArray<NSButton *> *channelButtons;
+@property(strong) NSArray<NSSlider *> *channelLevels;
+@property(strong) NSArray<NSTextField *> *channelValues;
+-(void)showMixer:(id)sender;
+-(void)syncMixer;
 @property(strong) NSPopUpButton *speedControl;
 @property(strong) NSPopUpButton *spinControl;
 -(void)choose:(id)sender;
@@ -50,6 +59,7 @@ static NSMenuItem *entry(NSMenu *menu, NSString *name, id target, SEL action) {
 @interface Habitat : NSView {
     std::unique_ptr<glass::World> world;
     std::unique_ptr<solar::Scene> systemScene;
+    std::unique_ptr<glass::Lodge> cabin;
     solar::Playback playback;
     HabitatKind kind;
     BOOL sea, dragged;
@@ -65,6 +75,7 @@ static NSMenuItem *entry(NSMenu *menu, NSString *name, id target, SEL action) {
 @property(strong) NSWindow *panel;
 @property(copy) NSString *name;
 @property BOOL audible;
+@property(strong) LodgeAudio *mix;
 @property float volume;
 -(void)updateSound;
 -(void)replayPassage:(id)sender;
@@ -85,7 +96,8 @@ static NSMenuItem *entry(NSMenu *menu, NSString *name, id target, SEL action) {
     if((self=[super initWithFrame:NSMakeRect(0,0,268,268)])){
         kind=type;
         sea=kind==Reef;
-        self.name=@[@"Río Verde",@"Sunlit Reef",@"Solar System"][kind];
+        self.name=@[@"Río Verde",@"Sunlit Reef",@"Solar System",@"Snowfall Lodge"][kind];
+        if(kind==Snowfall)self.mix=[[LodgeAudio alloc] initWithSettings:settings];
         if(kind==SolarSystem){
             NSInteger speed=[settings integerForKey:@"SolarSpeed"];
             NSInteger spin=[settings integerForKey:@"SolarSpin"];
@@ -118,7 +130,7 @@ static NSMenuItem *entry(NSMenu *menu, NSString *name, id target, SEL action) {
         eventTime=-20;
         NSString *saved=[settings stringForKey:self.name];
         NSRect frame=saved?NSRectFromString(saved):NSZeroRect;
-        if(NSWidth(frame)>=160 && NSWidth(frame)<=(kind==SolarSystem?560:540) && NSWidth(frame)==NSHeight(frame))
+        if(NSWidth(frame)>=160 && NSWidth(frame)<=((kind==SolarSystem || kind==Snowfall)?560:540) && NSWidth(frame)==NSHeight(frame))
             [self.panel setFrame:constrain(frame) display:YES];
         else [self reset];
         if(![settings boolForKey:[self.name stringByAppendingString:@"Hidden"]]){
@@ -138,6 +150,11 @@ static NSMenuItem *entry(NSMenu *menu, NSString *name, id target, SEL action) {
     if(kind==SolarSystem){
         d=MIN(460,MIN(NSWidth(area)-48,NSHeight(area)-44));
         f=NSMakeRect(NSMaxX(area)-24-d,NSMaxY(area)-22-d,d,d);
+    }else if(kind==Snowfall){
+        CGFloat room=NSWidth(area)-d-460-80;
+        CGFloat mid=NSMidX(area)+(d-460)/2;
+        d=MIN(NSHeight(area)-44,room>=460?460:room>=360?360:room>=286?286:220);
+        f=NSMakeRect(floor(mid-d/2),floor(NSMidY(area)-d/2),d,d);
     }
     [self.panel setFrame:constrain(f) display:YES];[self save];
 }
@@ -148,6 +165,13 @@ static NSMenuItem *entry(NSMenu *menu, NSString *name, id target, SEL action) {
 // Keep the passage clock separate from fish and coral motion. A sound restart
 // can cue the visitors without jumping the whole scene back to its first frame.
 -(void)updateSound {
+    if(kind==Snowfall){
+        if(![self.mix update:self.audible && self.panel.visible volume:self.volume paused:paused]){
+            self.audible=NO;
+            [settings setBool:NO forKey:[self.name stringByAppendingString:@"Sound"]];
+        }
+        return;
+    }
     NSUInteger token=++generation;
     if(!self.audible || paused || !self.panel.visible){
         if(!ambience.playing)return;
@@ -194,10 +218,17 @@ static NSMenuItem *entry(NSMenu *menu, NSString *name, id target, SEL action) {
     CFTimeInterval now=CACurrentMediaTime();
     double dt=MIN(now-last,.08);last=now;
     if(!self.panel.visible || (!force && (paused || !(self.panel.occlusionState & NSWindowOcclusionStateVisible))))return;
-    int n=std::clamp(int(ceil(self.bounds.size.width*self.panel.backingScaleFactor)),180,kind==SolarSystem?1120:1024);
+    int n=std::clamp(int(ceil(self.bounds.size.width*self.panel.backingScaleFactor)),180,(kind==SolarSystem || kind==Snowfall)?1120:1024);
     auto data=CFDataCreateMutable(NULL,n*n*4);
     CFDataSetLength(data,n*n*4);
-    if(kind==SolarSystem){
+    if(kind==Snowfall){
+        if(!cabin || cabin->n!=n){
+            NSString *file=[NSBundle.mainBundle pathForResource:@"lodge" ofType:@"png"];
+            cabin=std::make_unique<glass::Lodge>(n,file.fileSystemRepresentation);
+        }
+        if(!paused && !force)elapsed+=dt;
+        cabin->frame((glass::Pixel*)CFDataGetMutableBytePtr(data),elapsed);
+    }else if(kind==SolarSystem){
         if(!systemScene){
             NSString *maps=[NSBundle.mainBundle.resourcePath stringByAppendingPathComponent:@"Maps"];
             systemScene=std::make_unique<solar::Scene>(maps.fileSystemRepresentation);
@@ -258,7 +289,7 @@ static NSMenuItem *entry(NSMenu *menu, NSString *name, id target, SEL action) {
 }
 -(void)showHide:(id)sender {
     BOOL wasVisible=self.panel.visible;
-    if(wasVisible){[self.panel orderOut:nil];systemScene.reset();}
+    if(wasVisible){[self.panel orderOut:nil];systemScene.reset();cabin.reset();}
     else {[self.panel orderFrontRegardless];[self tick:YES];}
     [self updateSound];
     [settings setBool:wasVisible forKey:[self.name stringByAppendingString:@"Hidden"]];
@@ -341,7 +372,12 @@ static NSMenuItem *entry(NSMenu *menu, NSString *name, id target, SEL action) {
         [self addPlaybackItems:m];
         [m addItem:NSMenuItem.separatorItem];
     }
-    NSArray *sizes=kind==SolarSystem?@[@220,@286,@360,@460,@560]:@[@184,@232,@286,@360,@460];
+    if(kind==Snowfall && self.panel.visible){
+        entry(m,self.audible?@"Mute Lodge":@"Play Lodge",self,@selector(toggleSound:));
+        entry(m,@"Sound Mixer…",NSApp.delegate,@selector(showMixer:));
+        [m addItem:NSMenuItem.separatorItem];
+    }
+    NSArray *sizes=(kind==SolarSystem || kind==Snowfall)?@[@220,@286,@360,@460,@560]:@[@184,@232,@286,@360,@460];
     for(NSNumber *size in sizes){
         NSMenuItem *item=entry(m,[NSString stringWithFormat:@"%@ pt",size],self,@selector(resizeTo:));
         item.tag=size.integerValue;
@@ -368,8 +404,109 @@ static void label(NSView *parent, NSString *text, NSRect frame, CGFloat size, NS
 }
 
 @implementation Keeper
+-(void)showMixer:(id)sender {
+    if(!self.mixer){
+        self.mixer=[[NSPanel alloc] initWithContentRect:NSMakeRect(0,0,388,274)
+            styleMask:NSWindowStyleMaskTitled|NSWindowStyleMaskClosable backing:NSBackingStoreBuffered defer:NO];
+        self.mixer.title=@"Snowfall Lodge";
+        self.mixer.releasedWhenClosed=NO;
+        self.mixer.hidesOnDeactivate=YES;
+        self.mixer.floatingPanel=YES;
+        self.mixer.collectionBehavior=NSWindowCollectionBehaviorMoveToActiveSpace;
+        NSView *body=self.mixer.contentView;
+        NSMutableArray *buttons=[NSMutableArray array],*sliders=[NSMutableArray array],*values=[NSMutableArray array];
+        // The last index represents the same master control as the chooser.
+        for(NSInteger i=0;i<=LodgeChannelCount;i++){
+            BOOL master=i==LodgeChannelCount;
+            NSString *name=master?@"Master":channelName(i);
+            CGFloat y=master?230:174-45*i;
+            NSButton *button=[NSButton buttonWithTitle:@"" target:self action:@selector(mixMute:)];
+            button.frame=NSMakeRect(14,y-14,32,28);
+            button.bordered=NO;
+            button.tag=i;
+            label(body,name,NSMakeRect(51,y-10,68,20),14,master?NSFontWeightSemibold:NSFontWeightRegular,NSColor.labelColor);
+            NSSlider *slider=[NSSlider sliderWithValue:50 minValue:master?1:0 maxValue:100 target:self action:@selector(mixLevel:)];
+            slider.frame=NSMakeRect(119,y-11,193,22);
+            slider.continuous=YES;
+            slider.tag=i;
+            [slider setAccessibilityLabel:[name stringByAppendingString:@" volume"]];
+            if(i==Song)slider.toolTip=@"Silent Night";
+            NSTextField *value=[NSTextField labelWithString:@""];
+            value.frame=NSMakeRect(315,y-9,53,18);
+            value.font=[NSFont monospacedDigitSystemFontOfSize:13 weight:NSFontWeightRegular];
+            value.textColor=NSColor.secondaryLabelColor;
+            value.alignment=NSTextAlignmentRight;
+            [body addSubview:button];[buttons addObject:button];
+            [body addSubview:slider];[sliders addObject:slider];
+            [body addSubview:value];[values addObject:value];
+        }
+        self.channelButtons=buttons;self.channelLevels=sliders;self.channelValues=values;
+        NSBox *rule=[[NSBox alloc] initWithFrame:NSMakeRect(20,201,348,1)];
+        rule.boxType=NSBoxSeparator;
+        [body addSubview:rule];
+        NSButton *reset=[NSButton buttonWithTitle:@"Reset Mix" target:self action:@selector(resetMix:)];
+        reset.frame=NSMakeRect(13,13,110,32);
+        reset.toolTip=@"Restore the three sound levels and keep the master volume";
+        [body addSubview:reset];
+        NSButton *done=[NSButton buttonWithTitle:@"Done" target:self.mixer action:@selector(performClose:)];
+        done.frame=NSMakeRect(285,13,90,32);
+        done.keyEquivalent=@"\r";
+        [body addSubview:done];
+        [self.mixer center];
+    }
+    [self syncMixer];
+    [NSApp activateIgnoringOtherApps:YES];
+    [self.mixer makeKeyAndOrderFront:nil];
+}
+-(void)syncMixer {
+    if(!self.mixer)return;
+    Habitat *h=self.worlds[Snowfall];
+    for(NSInteger i=0;i<=LodgeChannelCount;i++){
+        BOOL master=i==LodgeChannelCount;
+        BOOL enabled=master?h.audible:[h.mix enabled:i];
+        NSInteger level=master?lround(h.volume*100):[h.mix level:i];
+        NSString *name=master?@"Snowfall Lodge":channelName(i);
+        NSString *action=[NSString stringWithFormat:@"%@ %@",enabled?@"Mute":@"Unmute",name];
+        NSButton *b=self.channelButtons[i];
+        b.image=[NSImage imageWithSystemSymbolName:enabled?@"speaker.wave.2.fill":@"speaker.slash.fill" accessibilityDescription:action];
+        b.imagePosition=NSImageOnly;
+        b.contentTintColor=enabled?NSColor.controlAccentColor:NSColor.secondaryLabelColor;
+        b.toolTip=action;
+        [b setAccessibilityLabel:action];
+        self.channelLevels[i].integerValue=level;
+        self.channelLevels[i].alphaValue=enabled?1:.55;
+        self.channelValues[i].stringValue=[NSString stringWithFormat:@"%ld%%",(long)level];
+    }
+}
+-(void)mixMute:(NSButton*)sender {
+    Habitat *h=self.worlds[Snowfall];
+    NSInteger i=sender.tag;
+    if(i==LodgeChannelCount){[h toggleSound:sender];return;}
+    [h.mix setEnabled:![h.mix enabled:i] channel:i];
+    [h updateSound];
+    [self syncMixer];
+}
+-(void)mixLevel:(NSSlider*)sender {
+    Habitat *h=self.worlds[Snowfall];
+    NSInteger i=sender.tag,level=lround(sender.doubleValue);
+    if(i==LodgeChannelCount){
+        h.volume=level/100.f;
+        [settings setFloat:h.volume forKey:[h.name stringByAppendingString:@"Volume"]];
+    }else{
+        [h.mix setLevel:level channel:i];
+        if(level>0)[h.mix setEnabled:YES channel:i];
+    }
+    if(!h.audible && level>0)[h toggleSound:sender];
+    else {[h updateSound];[self syncSwitches];}
+}
+-(void)resetMix:(id)sender {
+    Habitat *h=self.worlds[Snowfall];
+    [h.mix resetMix];
+    [h updateSound];
+    [self syncMixer];
+}
 -(void)buildChooser {
-    self.chooser=[[NSWindow alloc] initWithContentRect:NSMakeRect(0,0,430,516)
+    self.chooser=[[NSWindow alloc] initWithContentRect:NSMakeRect(0,0,430,626)
         styleMask:NSWindowStyleMaskTitled|NSWindowStyleMaskClosable backing:NSBackingStoreBuffered defer:NO];
     self.chooser.title=@"Under Glass";
     self.chooser.releasedWhenClosed=NO;
@@ -377,9 +514,9 @@ static void label(NSView *parent, NSString *text, NSRect frame, CGFloat size, NS
     self.chooser.level=NSFloatingWindowLevel;
     [self.chooser center];
     NSView *body=self.chooser.contentView;
-    label(body,@"Desktop widgets",NSMakeRect(22,470,390,28),20,NSFontWeightSemibold,NSColor.labelColor);
-    label(body,@"Choose which worlds appear on your desktop.",NSMakeRect(22,446,390,20),13,NSFontWeightRegular,NSColor.secondaryLabelColor);
-    NSBox *box=[[NSBox alloc] initWithFrame:NSMakeRect(22,66,386,368)];
+    label(body,@"Desktop widgets",NSMakeRect(22,580,390,28),20,NSFontWeightSemibold,NSColor.labelColor);
+    label(body,@"Choose which worlds appear on your desktop.",NSMakeRect(22,556,390,20),13,NSFontWeightRegular,NSColor.secondaryLabelColor);
+    NSBox *box=[[NSBox alloc] initWithFrame:NSMakeRect(22,66,386,478)];
     box.boxType=NSBoxCustom;
     box.titlePosition=NSNoTitle;
     box.cornerRadius=12;
@@ -389,7 +526,7 @@ static void label(NSView *parent, NSString *text, NSRect frame, CGFloat size, NS
     box.contentViewMargins=NSZeroSize;
     [body addSubview:box];
     for(int row=1;row<HabitatCount;++row){
-        NSBox *line=[[NSBox alloc] initWithFrame:NSMakeRect(94,row*110+36,274,1)];
+        NSBox *line=[[NSBox alloc] initWithFrame:NSMakeRect(94,row*110+(row>1?36:0),274,1)];
         line.boxType=NSBoxSeparator;
         [box.contentView addSubview:line];
     }
@@ -397,10 +534,10 @@ static void label(NSView *parent, NSString *text, NSRect frame, CGFloat size, NS
     NSMutableArray *speakers=[NSMutableArray array],*levels=[NSMutableArray array];
     for(int i=0;i<HabitatCount;++i){
         // Solar System has one additional row for the two motion controls.
-        CGFloat y=(HabitatCount-1-i)*110+36;
+        CGFloat y=(HabitatCount-1-i)*110+(i<=SolarSystem?36:0);
         NSString *name=self.worlds[i].name;
-        NSString *kind=@[@"Tropical jungle",@"Aquarium",@"Far Side of Dawn"][i];
-        NSString *asset=@[@"river",@"tide",@"solar"][i];
+        NSString *kind=@[@"Tropical jungle",@"Aquarium",@"Far Side of Dawn",@"Christmas by the fire"][i];
+        NSString *asset=@[@"river",@"tide",@"solar",@"lodge"][i];
         NSImageView *art=[[NSImageView alloc] initWithFrame:NSMakeRect(10,y+16-(i==SolarSystem?18:0),78,78)];
         art.image=[[NSImage alloc] initWithContentsOfFile:[NSBundle.mainBundle pathForResource:asset ofType:@"png"]];
         art.imageScaling=NSImageScaleProportionallyUpOrDown;
@@ -446,6 +583,13 @@ static void label(NSView *parent, NSString *text, NSRect frame, CGFloat size, NS
         [slider setAccessibilityLabel:[name stringByAppendingString:@" volume"]];
         [box.contentView addSubview:slider];
         [levels addObject:slider];
+        if(i==Snowfall){
+            self.mixerButton=[NSButton buttonWithTitle:@"Mixer…" target:self action:@selector(showMixer:)];
+            self.mixerButton.frame=NSMakeRect(280,y+11,92,32);
+            self.mixerButton.toolTip=@"Adjust the fire, wind and Silent Night separately";
+            [self.mixerButton setAccessibilityLabel:@"Snowfall Lodge sound mixer"];
+            [box.contentView addSubview:self.mixerButton];
+        }
         if(i==Reef || i==SolarSystem){
             NSButton *restart=[NSButton buttonWithTitle:@"Replay" target:self action:@selector(replay:)];
             restart.tag=i;
@@ -483,6 +627,11 @@ static void label(NSView *parent, NSString *text, NSRect frame, CGFloat size, NS
             self.speedControl.enabled=active;
             self.spinControl.enabled=active;
         }
+        if(i==Snowfall){
+            self.mixerButton.enabled=active;
+            if(!active)[self.mixer orderOut:nil];
+            else [self syncMixer];
+        }
         NSButton *button=self.speakers[i];
         NSString *action=[NSString stringWithFormat:@"%@ %@",h.audible?@"Mute":@"Play sound for",h.name];
         button.image=[NSImage imageWithSystemSymbolName:h.audible?@"speaker.wave.2.fill":@"speaker.slash.fill" accessibilityDescription:action];
@@ -511,6 +660,7 @@ static void label(NSView *parent, NSString *text, NSRect frame, CGFloat size, NS
         [settings setBool:h.audible forKey:[h.name stringByAppendingString:@"Sound"]];
         [self syncSwitches];
     }else [h updateSound];
+    if(h.mix)[self syncMixer];
 }
 -(void)replay:(NSButton*)sender {
     Habitat *target=self.worlds[sender.tag==SolarSystem?SolarSystem:Reef];
@@ -556,7 +706,8 @@ static void label(NSView *parent, NSString *text, NSRect frame, CGFloat size, NS
     locked=[settings boolForKey:@"Locked"];
     self.worlds=@[[[Habitat alloc] initForKind:Jungle],
                   [[Habitat alloc] initForKind:Reef],
-                  [[Habitat alloc] initForKind:SolarSystem]];
+                  [[Habitat alloc] initForKind:SolarSystem],
+                  [[Habitat alloc] initForKind:Snowfall]];
     [self buildChooser];
     self.status=[NSStatusBar.systemStatusBar statusItemWithLength:NSVariableStatusItemLength];
     self.status.button.image=[NSImage imageWithSystemSymbolName:@"leaf.circle" accessibilityDescription:@"Under Glass"];
