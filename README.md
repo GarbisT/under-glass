@@ -2,7 +2,7 @@
 
 Two free animated desktop widgets for macOS. Keep a rainforest by your inbox, watch a whale pass behind a reef, or let both worlds run side by side.
 
-**[Download the free Mac app](https://github.com/GarbisT/under-glass/releases/download/v0.9/Under-Glass-0.9-macOS.zip)** · [Video preview with sound](https://github.com/GarbisT/under-glass/releases/download/v0.9/Under-Glass-Preview.mp4) · [Release notes and checksum](https://github.com/GarbisT/under-glass/releases/tag/v0.9)
+**[Download the free Mac app](https://github.com/GarbisT/under-glass/releases/download/v0.10/Under-Glass-0.10-macOS.zip)** · [Video preview with sound](https://github.com/GarbisT/under-glass/releases/download/v0.10/Under-Glass-Preview.mp4) · [Release notes and checksum](https://github.com/GarbisT/under-glass/releases/tag/v0.10)
 
 ![Río Verde in a round glass terrarium and Sunlit Reef in a miniature aquarium](docs/preview.jpg)
 
@@ -10,7 +10,7 @@ Two free animated desktop widgets for macOS. Keep a rainforest by your inbox, wa
 
 Requires **macOS 14 or later** on Apple silicon or Intel. The downloadable app is signed with Developer ID and notarized by Apple. The app uses transparent windows on your desktop and runs offline. It has no account requirement, subscription, or login item. Windows is currently unsupported.
 
-Unzip **Under-Glass-0.9-macOS.zip** and drag **Under Glass** into Applications.
+Unzip **Under-Glass-0.10-macOS.zip** and drag **Under Glass** into Applications.
 
 1. Open **Under Glass** and turn on either or both worlds.
 2. Select **Done**. Drag a world to move it. Right-click it to change its size, hide it, or open **Choose Widgets…**.
@@ -20,7 +20,7 @@ Each world has its own sound switch and volume slider. Both start muted. Hiding 
 
 ## What to look for
 
-**Río Verde** — Click the stream to send ripples across the water. A blue butterfly drifts closer and the fish dart away. Look for the red-eyed tree frog on the left bank. Above the cascade, two macaws land on a branch, fold their wings and pause for a few seconds before taking off one at a time. Adjust **Jungle Breeze** to change how the ferns and their shadows move.
+**Río Verde** — Click the stream to send ripples across the water. A blue butterfly drifts closer and the fish dart away. Look for the red-eyed tree frog on the left bank. Above the cascade, two macaws land on a branch, fold their wings and pause for a few seconds before taking off one at a time. Enlarge the globe to see the layers of red, gold and blue feathers on their folded wings. Adjust **Jungle Breeze** to change how the ferns and their shadows move.
 
 **Sunlit Reef** — Click the water to release bubbles. Turn on the speaker, then select **Replay**. A humpback appears about three seconds in. Enlarge the reef to see light moving across its mottled skin and the grooves beneath its chin. Around 19 seconds, listen for whistles as three dolphins arrive from the right. Adjust **Reef Current** to change the sway of the corals and anemone.
 
