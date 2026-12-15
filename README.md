@@ -2,9 +2,9 @@
 
 Four animated desktop widgets for macOS. Watch macaws land above a cascade, follow a humpback past a reef, see eight planets orbit the Sun or settle in beside a log fire. Choose any combination for your desktop.
 
-**New in 0.13.1** · Snowfall Lodge brings a Christmas cabin to your desktop. Mix crackling logs, winter wind and a quiet instrumental rendition of *Silent Night*.
+**New in 0.13.2** · Snowfall Lodge’s Fire channel now plays only the crackles and pops of the logs. Wind and Song remain on separate controls.
 
-**[Download 0.13.1 for Mac](https://github.com/GarbisT/under-glass/releases/download/v0.13.1/Under-Glass-0.13.1-macOS.zip)** · [Watch Snowfall Lodge with sound](https://github.com/GarbisT/under-glass/releases/download/v0.13.1/Under-Glass-Preview.mp4) · [Release notes and checksum](https://github.com/GarbisT/under-glass/releases/tag/v0.13.1)
+**[Download 0.13.2 for Mac](https://github.com/GarbisT/under-glass/releases/download/v0.13.2/Under-Glass-0.13.2-macOS.zip)** · [Watch Snowfall Lodge with sound](https://github.com/GarbisT/under-glass/releases/download/v0.13.2/Under-Glass-Preview.mp4) · [Release notes and checksum](https://github.com/GarbisT/under-glass/releases/tag/v0.13.2)
 
 ![Río Verde, Sunlit Reef, Solar System and Snowfall Lodge side by side](docs/worlds.jpg)
 
@@ -12,7 +12,7 @@ Four animated desktop widgets for macOS. Watch macaws land above a cascade, foll
 
 Requires **macOS 14 or later** on Apple silicon or Intel. The Mac download is signed with Developer ID and notarized by Apple. The app uses transparent windows on your desktop and runs offline. It has no account requirement, subscription, or login item. Windows is currently unsupported.
 
-Quit any earlier version, unzip **Under-Glass-0.13.1-macOS.zip** and drag **Under Glass** into Applications.
+Quit any earlier version, unzip **Under-Glass-0.13.2-macOS.zip** and drag **Under Glass** into Applications.
 
 1. Open **Under Glass** and turn on the worlds you want.
 2. Select **Done**. Drag a world to move it. Right-click it to change its size, hide it, or open **Choose Widgets…**.

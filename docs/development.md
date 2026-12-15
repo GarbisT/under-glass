@@ -10,9 +10,9 @@ The four 1254 × 1254 PNGs in Art were made with the built-in ImageGen tool usin
 
 Lodge.hpp renders flames, embers and sparks inside the original fireplace. The distribution of light in the fire drives the brightness and position of the shadows. LodgeLife.hpp animates the candle wicks, lights, snow, steam and the retriever’s breathing. The room uses a fixed viewpoint. The shadow positions and window mask approximate the cabin geometry, and the dog’s coat follows a mesh anchored at the shoulders, hips and tail.
 
-LodgeAudio.h starts three 144-second stereo loops on a shared device clock. Hearth.wav carries the flames and wood crackles. WinterWind.wav contains the low chimney draft and gusts beyond the windows. Carols.wav is an original instrumental arrangement of the traditional carol *Silent Night*. The starting linear gains are 100% fire, 54% wind and 48% song, multiplied by the master volume. The mixer saves levels and mutes separately. Muting one channel fades its gain to zero while keeping playback in sync. Hiding or muting the whole widget pauses all three after a short fade.
+LodgeAudio.h starts three 144-second stereo loops on a shared device clock. Hearth.wav contains only short wood crackles and pops, with silence between clusters. WinterWind.wav contains the low chimney draft and gusts beyond the windows. Carols.wav is an original instrumental arrangement of the traditional carol *Silent Night*. The starting linear gains are 100% fire, 54% wind and 48% song, multiplied by the master volume. The mixer saves levels and mutes separately. Muting one channel fades its gain to zero while keeping playback in sync. Hiding or muting the whole widget pauses all three after a short fade.
 
-Run `python3 tools/lodge.py` with NumPy and FFmpeg installed to regenerate all three files in `tools/`. Use the argument `fire` or `wind` to regenerate the two ambient tracks together, or `music` for the carol alone.
+Run `python3 tools/lodge.py` with NumPy and FFmpeg installed to regenerate all three files in `tools/`. Use `fire`, `wind` or `music` to regenerate one track independently.
 
 To render the preview, run the following from the repository root. The arguments to the renderer set the square resolution, frame count and starting time in seconds. Add `raw` as a fourth argument for transparent, premultiplied BGRA frames.
 

@@ -86,28 +86,42 @@ def crack(time,amp,size,pan):
     if size>.55:
         x+=.23*sin(tau*un(102,307)*t+.83*(1-exp(-t*220)))*exp(-t*14/T)
     x*=smooth(t/un(.000018,.000118))*smooth((T-t)/.0016)
-    place(x,time,pan,amp)
+    # A short, damped resonance of the wood following each split.
+    tail=axis(.018+.062*size)
+    f=205+.16*pitch
+    wood=sin(tau*f*tail)+.42*sin(tau*2.39*f*tail)
+    wood*=(.11+.085*size)*exp(-tail/(.002+.008*size))*smooth(tail/.0005)
+    wood*=smooth((tail[-1]-tail)/.002)
+    y=np.zeros(max(len(x),len(wood)))
+    y[:len(x)]=np.convolve(x,[.16,.68,.16],mode='same')
+    y[:len(wood)]+=wood
+    place(y,time,pan,amp)
 
-def soundscape():
+# Original PCG64 stream offsets keep the approved gusts, room reflections
+# and wood ticks reproducible independently of changes to the other tracks.
+def stream_at(offset):
+    gen=np.random.PCG64(2812)
+    gen.advance(offset)
+    rng.bit_generator.state=gen.state
+
+def wind():
     init(2812)
-    # Wind includes the low chimney draft as well as the gusts outside.
+    # Low chimney draft, then outdoor wind through the panes.
     layer([21,-60,40,-18,72,0,133,-4,191,-9,325,-22,830,-52,2000,-76],.193,3.8,.33)
-    draft=buf.copy()
-    buf.fill(0)
-    # Turbulent flame and hiss, well below the crackle of the wood.
-    layer([50,-61,138,-10,237,-2,435,-6,870,-12,2370,-18,6000,-34,14000,-69],.092,7,.49)
-    layer([132,-48,470,-14,1300,-6,3800,-6,7700,-12,12600,-28,18700,-64],.038,2.4,.51)
-    hearth=buf.copy()
-    buf[:]=draft
-    # Outdoor wind through the panes, with longer gusts.
+    stream_at(77914112)
     layer([48,-60,111,-11,230,-5,385,0,490,-8,760,-18,1550,-34,4100,-70],.022,.26,.97)
     for _ in range(34):
         t=axis(un(1.3,5.4))
         h=un(610,1350)
         x=filtered(len(t),[98,-49,415,-12,h,0,1.3*h,-9,2.1*h,-17,9400,-58])
         place(x*np.sin(np.pi*t/t[-1])**2,un(0,D),un(-.78,.5),un(.009,.058))
-    wind=buf.copy()
-    buf[:]=hearth
+    stream_at(120073845)
+    reverb(.146,12.7)
+    save("WinterWind",-25)
+
+def fire():
+    init(2812)
+    stream_at(109211996)
     # Tiny steady ticks and irregular knots releasing several pops at once.
     for j in range(3790):
         crack(un(0,D),un(.09,.47),un(0,.39),un(-.66,.47))
@@ -124,24 +138,17 @@ def soundscape():
         crack(at,un(1.7,3.1),un(.66,1),pan)
         for k in range(rng.integers(1,6)):
             crack(at+.009+rng.exponential(.066),un(.4,1.25),un(.24,.87),pan)
-        t=axis(un(.22,1.3))
-        hiss=filtered(len(t),[300,-66,1240,-14,3300,-4,5500,0,8900,-3,15700,-31,21500,-61])
-        place(hiss*exp(-t*4/t[-1])*smooth(t/.042)*(1+.56*flutter(t,32)),at+.009,pan,un(.011,.049))
-    for j in range(13):
-        at=un(0,D)
-        pan=un(-.35,.2)
-        for k in range(18):
-            t=axis(.3)
-            x=filtered(len(t),[20,-54,70,-8,135,0,237,-5,440,-13,1100,-35,4000,-60])
-            place(x*smooth(t/.006)*exp(-t*26),at+un(0,.48),pan,un(.061,.208))
-    room=rng.bit_generator.state
-    reverb(.146,12.7)
+    # Only the wood impulses and their short, quiet early reflections.
+    dry=buf.copy()
+    for delay,level in [(0.011,.086),(.019,.059),(.032,.032)]:
+        buf[:]+=level*np.roll(dry[:,::-1],round(F*delay),axis=0)
     buf[:]=np.tanh(buf/2.1)*2.1
-    save("Hearth",-27.7)
-    buf[:]=wind
-    rng.bit_generator.state=room
-    reverb(.146,12.7)
-    save("WinterWind",-25)
+    # Put the seam inside a quiet gap so even a player restart is silent.
+    gap=F//100
+    quiet=np.max(np.abs(buf.reshape(-1,gap,2)),axis=(1,2))
+    start=int(np.argmin(quiet))*gap+gap//2
+    buf[:]=np.roll(buf,-start,axis=0)
+    save("Hearth",-27.7,dither=False)
 
 def note(when,key,gain,pan,tone):
     # Felt piano, music box and quiet bowed harmonics.
@@ -196,7 +203,7 @@ def music():
     reverb(.83,2.25)
     save('Carols',-27)
 
-def save(name,target):
+def save(name,target,dither=True):
     metrics=subprocess.run(['ffmpeg','-hide_banner','-f','f32le','-ar',str(F),'-ac','2','-i','-',
         '-af','ebur128=peak=true','-f','null','-'],input=buf.tobytes(),capture_output=True,check=True)
     stats=metrics.stderr.decode().split('Summary:')[-1]
@@ -208,8 +215,12 @@ def save(name,target):
     assert np.isfinite(buf).all() and np.abs(buf).max()<.85
     with wave.open(str(root/(name+'.wav')),'wb') as w:
         w.setparams((2,2,F,N,'NONE','not compressed'))
-        for x in buf.reshape(-1,F,2):w.writeframes(np.rint(x*32767+rng.triangular(-1,0,1,x.shape)).astype('<i2').tobytes())
+        for x in buf.reshape(-1,F,2):
+            # Leave true digital silence between isolated wood crackles.
+            noise=rng.triangular(-1,0,1,x.shape) if dither else 0
+            w.writeframes(np.rint(x*32767+noise).astype('<i2').tobytes())
 
 if __name__=='__main__':
-    if len(sys.argv)==1 or 'fire' in sys.argv or 'wind' in sys.argv:soundscape()
+    if len(sys.argv)==1 or 'fire' in sys.argv:fire()
+    if len(sys.argv)==1 or 'wind' in sys.argv:wind()
     if len(sys.argv)==1 or 'music' in sys.argv:music()
